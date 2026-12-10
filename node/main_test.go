@@ -22,6 +22,7 @@ func TestRejectTamperedRecord(t *testing.T){
 	r,err:=n.append("note",json.RawMessage(`{"ok":true}`));if err!=nil{t.Fatal(err)}
 	n.file.Close()
 	r.Data=json.RawMessage(`{"ok":false}`)
+	r.Hash="tampered-hash"
 	n2,err:=openNode(path,"test-secret",nil);if err!=nil{t.Fatal(err)};defer n2.file.Close()
 	if err:=n2.accept(r);err==nil{t.Fatal("expected conflict/tamper rejection")}
 }
