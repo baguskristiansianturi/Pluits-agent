@@ -45,3 +45,5 @@ jobs:
         run: go vet ./...
       - name: Build long-running manager
         run: CGO_ENABLED=0 GOOS=linux GOARCH=amd64 go build -trimpath -o /tmp/pluits-manager ./cmd/manager
+      - name: Build worker container
+        run: docker build --file Dockerfile.worker --tag pluits-agent-manager:ci .
