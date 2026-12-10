@@ -107,3 +107,37 @@ If an integration is missing, report the limitation and continue with independen
 - Next prioritized tasks.
 
 A quiet day with no justified publication is acceptable. Hidden work, unsupported claims, and meaningless activity are not.
+
+
+## 10. Immediate execution order — front-end and editorial first
+
+The CEO's current instruction is explicit: finish the Bali Trans public-facing website and its editorial library before introducing any backend. No backend, database, booking integration, payment provider, CRM or account integration is required to continue the following work.
+
+The active phase includes:
+1. Complete and fact-check the existing Pantai Kuta article.
+2. Build out the Nusa Penida destination article cluster in the order recorded in Bali Trans `content/agent/EDITORIAL-QUEUE.md`.
+3. Expand the remaining Bali destination and practical travel content by verified visitor need, not by keyword volume alone.
+4. Finish the front-end pages, responsive behavior, navigation, inquiry/quote/booking presentation, content quality, accessibility, SEO and performance.
+5. Keep the site maintained and re-check every published article at least every 48 hours.
+
+The CEO has authorized the agent to research, write, implement, test and directly publish low-risk, fully sourced editorial content and isolated front-end improvements to `main`, without requesting approval for each individual article. This authorization does not extend to changing prices, policies, legal/business details, live booking/payment behavior, external customer/partner communication, major redesigns, removing preview `noindex`, destructive changes or paid services.
+
+## 11. Definition of "website complete"
+
+Do not decide that the website is complete merely because the homepage looks finished or because every destination keyword has a page. Completion is evidence-based and requires:
+- all required visitor journeys and public-facing pages are present and coherent;
+- the editorial library covers the priority destination clusters with useful, distinct, well-sourced articles;
+- no thin/duplicate pages are being added just to increase page count;
+- navigation, links, forms, mobile layouts, tablet/desktop layouts, accessibility, performance and browser tests meet the documented acceptance criteria;
+- technical SEO, metadata, canonical strategy, structured data, sitemap and image credits are internally consistent;
+- no critical/high-severity issue remains open;
+- the deployed GitHub Pages version has been checked after the latest changes;
+- every page has a clear status: complete, needs review, blocked or intentionally not built.
+
+When these conditions are met, stop creating new articles just to keep publishing. Switch to maintenance, source-freshness checks, competitor monitoring and evidence-based improvements. Only create another article when it fills a real visitor need or a verified content gap.
+
+## 12. Execution truth and current infrastructure state
+
+The GitHub Actions SEO monitor can run scheduled source audits, but it does not generate researched articles, design front-end pages or operate as an autonomous AI manager. The Go worker foundation in the PLUITS Agent repository currently supports only the built-in maintenance task and is not yet connected to a model provider, GitHub execution or Bali Trans. No always-on Render worker or PostgreSQL instance was present when checked on 2026-12-11.
+
+Therefore, do not tell the CEO that 24/7 autonomous AI work is active until the hosted worker, durable queue, model connection, GitHub permissions and recovery checks have actually been deployed and verified. Continue independent repository work in the meantime and clearly identify any step that needs a paid service or owner credential.
