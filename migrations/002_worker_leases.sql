@@ -1,0 +1,9 @@
+ALTER TABLE agent_tasks
+ ADD COLUMN IF NOT EXISTS attempt_count INTEGER NOT NULL DEFAULT 0,
+ ADD COLUMN IF NOT EXISTS max_attempts INTEGER NOT NULL DEFAULT 3,
+ ADD COLUMN IF NOT EXISTS claimed_by VARCHAR(120),
+ ADD COLUMN IF NOT EXISTS lease_expires_at TIMESTAMPTZ,
+ ADD COLUMN IF NOT EXISTS next_attempt_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+ ADD COLUMN IF NOT EXISTS started_at TIMESTAMPTZ,
+ ADD COLUMN IF NOT EXISTS finished_at TIMESTAMPTZ;
+CREATE INDEX IF NOT EXISTS agent_tasks_worker_claim_idx ON agent_tasks(kind,status,next_attempt_at,created_at);
