@@ -1,0 +1,32 @@
+name: PLUITS Peer Node CI
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "node/**"
+  pull_request:
+    branches: [main]
+    paths:
+      - "node/**"
+
+permissions:
+  contents: read
+
+jobs:
+  verify-node:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: node
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version: "1.23"
+      - name: Format
+        run: gofmt -w *.go
+      - name: Unit tests
+        run: go test ./...
+      - name: Static analysis
+        run: go vet ./...
