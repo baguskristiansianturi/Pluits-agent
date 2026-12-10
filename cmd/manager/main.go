@@ -92,8 +92,7 @@ func saveCycle(dir string, cycle Cycle) error {
 	if err != nil {
 		return err
 	}
-	data = append(data, '
-')
+	data = append(data, byte(10))
 
 	stamp := cycle.FinishedAt.UTC().Format("20060102T150405Z")
 	archivePath := filepath.Join(dir, "cycle-"+stamp+".json")
