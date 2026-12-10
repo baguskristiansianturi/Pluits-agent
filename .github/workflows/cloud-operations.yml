@@ -1,0 +1,98 @@
+name: PLUITS Agent Cloud Operations
+
+on:
+  schedule:
+    - cron: "0 */2 * * *"
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/cloud-operations.yml"
+      - "cmd/**"
+      - "internal/**"
+      - "go.mod"
+      - "go.sum"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pluits-agent-cloud-operations
+  cancel-in-progress: false
+
+jobs:
+  inspect-and-verify:
+    name: Scheduled cloud maintenance and Bali Trans frontend audit
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout PLUITS Agent
+        uses: actions/checkout@v4
+        with:
+          path: pluits-agent
+
+      - name: Checkout Bali Trans frontend
+        uses: actions/checkout@v4
+        with:
+          repository: baguskristiansianturi/bali-trans
+          ref: main
+          path: bali-trans
+
+      - name: Set up Go
+        uses: actions/setup-go@v5
+        with:
+          go-version: "1.23"
+          cache: true
+          cache-dependency-path: pluits-agent/go.sum
+
+      - name: Verify PLUITS Agent foundation
+        working-directory: pluits-agent
+        run: |
+          go test ./...
+          go vet ./...
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Audit Bali Trans frontend source
+        working-directory: bali-trans
+        run: node scripts/seo-audit.mjs
+
+      - name: Check published GitHub Pages response
+        env:
+          SITE_URL: https://baguskristiansianturi.github.io/bali-trans/
+        run: |
+          status="$(curl --location --silent --show-error --output /tmp/bali-trans-home.html --write-out '%{http_code}' --max-time 30 "$SITE_URL")"
+          echo "GitHub Pages HTTP status: $status" | tee -a "$GITHUB_STEP_SUMMARY"
+          test "$status" = "200"
+          grep -Eiq '<title[^>]*>[^<]+' /tmp/bali-trans-home.html
+
+      - name: Publish maintenance report
+        if: always()
+        run: |
+          {
+            echo "# PLUITS Agent cloud run"
+            echo
+            echo "- Time (UTC): $(date -u '+%Y-%m-%d %H:%M:%S')"
+            echo "- Trigger: $GITHUB_EVENT_NAME"
+            echo "- Agent runtime: scheduled GitHub-hosted job (not a persistent 24/7 worker)"
+            echo "- Bali Trans scope: frontend source audit and published homepage availability"
+            echo
+            if [ -f bali-trans/artifacts/seo-audit.md ]; then
+              cat bali-trans/artifacts/seo-audit.md
+            else
+              echo "SEO audit report was not produced; inspect the failed step."
+            fi
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Upload audit artifact
+        if: always() && hashFiles('bali-trans/artifacts/seo-audit.md') != ''
+        uses: actions/upload-artifact@v4
+        with:
+          name: pluits-agent-bali-trans-audit-${{ github.run_id }}
+          path: |
+            bali-trans/artifacts/seo-audit.md
+            bali-trans/artifacts/seo-audit.json
+          retention-days: 14
