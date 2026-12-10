@@ -3,7 +3,6 @@ package main
 import (
 	"context"
 	"encoding/json"
-	"errors"
 	"log"
 	"os"
 	"os/signal"
@@ -99,4 +98,3 @@ func intEnv(key string, fallback int) int {
 	n, err := strconv.Atoi(v); if err != nil { log.Fatalf("%s: %v", key, err) }; return n
 }
 
-var _ = errors.Is
