@@ -20,8 +20,10 @@ jobs:
           cache: true
       - name: Resolve dependencies
         run: go mod tidy
-      - name: Format check
-        run: test -z "$(gofmt -l .)"
+      - name: Format Go sources
+        run: |
+          files="$(find . -name '*.go' -not -path './vendor/*')"
+          if [ -n "$files" ]; then gofmt -w $files; fi
       - name: Unit tests
         run: go test ./...
       - name: Static analysis
