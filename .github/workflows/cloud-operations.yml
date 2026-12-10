@@ -1,8 +1,6 @@
 name: PLUITS Agent Cloud Operations
 
 on:
-  schedule:
-    - cron: "0 */2 * * *"
   workflow_dispatch:
   push:
     branches: [main]
@@ -22,7 +20,7 @@ concurrency:
 
 jobs:
   inspect-and-verify:
-    name: Scheduled cloud maintenance and Bali Trans frontend audit
+    name: Verify agent foundation and Bali Trans frontend
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
@@ -73,17 +71,15 @@ jobs:
           test "$status" = "200"
           grep -Eiq '<title[^>]*>[^<]+' /tmp/bali-trans-home.html
 
-      - name: Publish maintenance report
+      - name: Publish verification report
         if: always()
         run: |
           {
-            echo "# PLUITS Agent cloud run"
+            echo "# PLUITS Agent verification"
             echo
             echo "- Time (UTC): $(date -u '+%Y-%m-%d %H:%M:%S')"
             echo "- Trigger: $GITHUB_EVENT_NAME"
-            echo "- Agent runtime: scheduled GitHub-hosted job (not a persistent 24/7 worker)"
-            echo "- Bali Trans scope: frontend source audit and published homepage availability"
-            echo
+            echo "- Runtime: verification only; continuous execution belongs to the background worker"
             if [ -f bali-trans/artifacts/seo-audit.md ]; then
               cat bali-trans/artifacts/seo-audit.md
             else
